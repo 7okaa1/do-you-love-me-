@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Do You Love Me? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffc0cb;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.6s ease;
+            overflow-y: auto;
+        }
+
+        .page.hidden {
+            opacity: 0;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .page.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        #page2 {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        #page2.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Image container */
+        .image-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            background: #e8f5e9;
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container img {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            display: block;
+        }
+
+        /* Heading */
+        h1 {
+            font-size: 3rem;
+            color: #000;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        /* Button container */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            min-height: 160px;
+            position: relative;
+        }
+
+        /* Button styles */
+        button {
+            padding: 12px 60px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #yesBtn {
+            background: #ff7ba3;
+            color: white;
+            position: relative;
+            z-index: 100;
+        }
+
+        #yesBtn:hover {
+            background: #ff6694;
+        }
+
+        #noBtn {
+            background: #ff9ebc;
+            color: white;
+            position: fixed;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 99;
+        }
+
+        #noBtn:hover {
+            background: #ff89ad;
+        }
+
+        /* Heart animation container */
+        .heart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-overlay.active {
+            display: flex;
+        }
+
+        .animated-heart {
+            width: 200px;
+            height: 200px;
+            filter: drop-shadow(0 0 30px rgba(255, 0, 100, 0.8));
+        }
+
+        .heart-path {
+            stroke: #ff0066;
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        .heart-path.draw {
+            animation: drawHeart 2s ease-in-out forwards;
+        }
+
+        .heart-path.fill {
+            animation: fillHeart 1s ease-in-out 2s forwards;
+        }
+
+        @keyframes drawHeart {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes fillHeart {
+            to {
+                fill: #ff0066;
+            }
+        }
+
+        /* Floating hearts */
+        .floating-heart {
+            position: fixed;
+            font-size: 40px;
+            animation: floatUp 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-600px) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Bounce animation for second page */
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #page2.show .image-container {
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        #page2.show h1 {
+            animation: bounceIn 0.8s ease-out 0.2s both;
+        }
+
+        /* Responsive */
+        /* Large screens (Laptops/Desktops) */
+        @media (min-width: 1024px) {
+            h1 {
+                font-size: 3.5rem;
+            }
+
+            .image-container {
+                max-width: 500px;
+                padding: 40px;
+            }
+
+            .image-container img {
+                max-width: 400px;
+            }
+
+            button {
+                padding: 18px 80px;
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Medium screens (Tablets) */
+        @media (max-width: 1023px) and (min-width: 601px) {
+            h1 {
+                font-size: 2.8rem;
+            }
+
+            .image-container {
+                max-width: 400px;
+                padding: 30px;
+            }
+
+            .image-container img {
+                max-width: 320px;
+            }
+
+            button {
+                padding: 15px 70px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Small screens (Phones) */
+        @media (max-width: 600px) {
+            .page {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 30px;
+            }
+
+            .image-container {
+                max-width: 280px;
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .image-container img {
+                max-width: 220px;
+            }
+
+            button {
+                padding: 12px 50px;
+                font-size: 1rem;
+            }
+
+            .button-container {
+                min-height: 140px;
+                gap: 15px;
+            }
+
+            .animated-heart {
+                width: 150px;
+                height: 150px;
+            }
+
+            .floating-heart {
+                font-size: 30px;
+            }
+        }
+
+        /* Extra small screens (Small phones) */
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+
+            .image-container {
+                max-width: 240px;
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .image-container img {
+                max-width: 180px;
+            }
+
+            button {
+                padding: 10px 40px;
+                font-size: 0.9rem;
+            }
+
+            .button-container {
+                min-height: 120px;
+                gap: 12px;
+            }
+        }
+
+        /* Landscape mode for phones */
+        @media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+            .page {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 15px;
+            }
+
+            .image-container {
+                max-width: 200px;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .image-container img {
+                max-width: 150px;
+            }
+
+            button {
+                padding: 8px 40px;
+                font-size: 0.9rem;
+            }
+
+            .button-container {
+                min-height: 100px;
+                gap: 10px;
+            }
+
+            .animated-heart {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Heart animation overlay -->
+    <div class="heart-overlay" id="heartOverlay">
+        <svg class="animated-heart" viewBox="0 0 100 100">
+            <path class="heart-path" id="heartPath" d="M50,85 C50,85 15,60 15,40 C15,25 25,15 35,15 C42,15 47,20 50,25 C53,20 58,15 65,15 C75,15 85,25 85,40 C85,60 50,85 50,85 Z"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <!-- Page 1: Question -->
+        <div class="page show" id="page1">
+            <div class="image-container">
+                <img src="So Cute GIF – So Cute Aww – discover and share GIFs.gif" alt="Cute bears">
+            </div>
+            <h1>Do you love me?</h1>
+            <div class="button-container">
+                <button id="yesBtn">Yes</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+
+        <!-- Page 2: Response -->
+        <div class="page" id="page2">
+            <div class="image-container">
+                <img src="Milk And Mocha Hugs GIF - Milk And Mocha Hugs Bear Couple - Discover & Share GIFs.gif" alt="Cute bear hug">
+            </div>
+            <h1>I knew it 😍!</h1>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const heartOverlay = document.getElementById('heartOverlay');
+        const heartPath = document.getElementById('heartPath');
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+
+        // NO button movement
+        function moveNoButton() {
+            const yesBtnRect = yesBtn.getBoundingClientRect();
+            const noBtnRect = noBtn.getBoundingClientRect();
+            
+            const margin = 20;
+            const maxX = window.innerWidth - noBtnRect.width - margin;
+            const maxY = window.innerHeight - noBtnRect.height - margin;
+            
+            let randomX, randomY;
+            let attempts = 0;
+            
+            do {
+                randomX = margin + Math.random() * (maxX - margin);
+                randomY = margin + Math.random() * (maxY - margin);
+                attempts++;
+                
+                const padding = 150;
+                const wouldOverlap = !(
+                    randomX > yesBtnRect.right + padding ||
+                    randomX + noBtnRect.width < yesBtnRect.left - padding ||
+                    randomY > yesBtnRect.bottom + padding ||
+                    randomY + noBtnRect.height < yesBtnRect.top - padding
+                );
+                
+                if (!wouldOverlap || attempts > 50) break;
+                
+            } while (attempts < 50);
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function initNoButton() {
+            const yesBtnRect = yesBtn.getBoundingClientRect();
+            noBtn.style.left = yesBtnRect.left + 'px';
+            noBtn.style.top = (yesBtnRect.bottom + 20) + 'px';
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Create floating hearts
+        function createFloatingHearts() {
+            const hearts = ['❤️', '💕', '💖', '💗', '💓', '💝'];
+            const interval = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * window.innerWidth + 'px';
+                heart.style.top = window.innerHeight / 2 + 'px';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 3000);
+            }, 150);
+
+            setTimeout(() => clearInterval(interval), 3000);
+        }
+
+        // YES button click
+        yesBtn.addEventListener('click', () => {
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+            noBtn.style.opacity = '0';
+            noBtn.style.pointerEvents = 'none';
+
+            heartOverlay.classList.add('active');
+            heartPath.classList.add('draw');
+            
+            createFloatingHearts();
+
+            setTimeout(() => {
+                heartPath.classList.add('fill');
+            }, 2000);
+
+            setTimeout(() => {
+                heartOverlay.classList.remove('active');
+                page1.classList.add('hidden');
+                page1.classList.remove('show');
+                page2.classList.add('show');
+                heartPath.classList.remove('draw', 'fill');
+            }, 3500);
+        });
+
+        window.addEventListener('load', initNoButton);
+        window.addEventListener('resize', () => {
+            if (!yesBtn.disabled) {
+                initNoButton();
+            }
+        });
+    </script>
+</body>
+</html>
